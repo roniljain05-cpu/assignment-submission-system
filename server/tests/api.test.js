@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import {MongoMemoryServer} from 'mongodb-memory-server';
 import request from 'supertest';
+import {MAX_UPLOAD_SIZE_BYTES} from '../services/upload.js';
 
 process.env.NODE_ENV='test';process.env.JWT_SECRET='test-secret-that-is-long-enough-to-sign-tokens';process.env.FACULTY_INVITE_CODE='staff-code';
 let mongo,app,studentToken,facultyToken,assignmentId,submissionId;
@@ -51,7 +52,11 @@ test('core student and faculty API workflow and access controls',async()=>{
   const disposable=await request(app).post('/api/assignments').set('Authorization',`Bearer ${facultyToken}`).send({title:'Disposable',description:'Delete me',subject:'Art',deadline:new Date(Date.now()+86400000)}).expect(201);
   await request(app).delete(`/api/assignments/${disposable.body.assignment._id}`).set('Authorization',`Bearer ${facultyToken}`).expect(200);
   const pendingAssignment=await request(app).post('/api/assignments').set('Authorization',`Bearer ${facultyToken}`).send({title:'Pending deletion',description:'Pending only',subject:'Art',deadline:new Date(Date.now()+86400000)}).expect(201);
-  let deleteResult=await request(app).post('/api/submissions').set('Authorization',`Bearer ${studentToken}`).field('assignmentId',pendingAssignment.body.assignment._id).attach('file',Buffer.from('%PDF-1.4 pending'),'pending.pdf').expect(201);
+  const maxSizeFile=Buffer.alloc(MAX_UPLOAD_SIZE_BYTES,0x61);maxSizeFile.write('%PDF-1.4');
+  let deleteResult=await request(app).post('/api/submissions').set('Authorization',`Bearer ${studentToken}`).field('assignmentId',pendingAssignment.body.assignment._id).attach('file',maxSizeFile,'pending.pdf').expect(201);
   await request(app).delete(`/api/submissions/${deleteResult.body.submission._id}`).set('Authorization',`Bearer ${studentToken}`).expect(200);
+  const oversizedFile=Buffer.alloc(MAX_UPLOAD_SIZE_BYTES+1,0x61);oversizedFile.write('%PDF-1.4');
+  const oversized=await request(app).post('/api/submissions').set('Authorization',`Bearer ${studentToken}`).field('assignmentId',pendingAssignment.body.assignment._id).attach('file',oversizedFile,'oversized.pdf').expect(413);
+  assert.equal(oversized.body.message,'File must be 4 MB or smaller');
   await request(app).delete(`/api/submissions/${submissionId}`).set('Authorization',`Bearer ${facultyToken}`).expect(200);
 });

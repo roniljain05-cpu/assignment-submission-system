@@ -6,7 +6,7 @@ CampusDesk is a role based coursework portal for students and faculty. Students 
 
 - JWT sign in and registration, bcrypt password hashes, and faculty registration protected by an invite code.
 - Student and faculty dashboards, assignment search, assignment details, deadline display, and role based navigation.
-- Secure, authenticated PDF, DOCX, and ZIP submission uploads (up to 10 MB) to Cloudinary. No production upload relies on ephemeral server disk.
+- Secure, authenticated PDF, DOCX, and ZIP submission uploads (up to 4 MB) to Cloudinary. No production upload relies on ephemeral server disk.
 - Student ownership and faculty assignment ownership enforced on submission access and evaluation.
 - Submission status filters; evaluation status, marks, and feedback.
 - Health endpoint at `/api/health`, request logging, rate limits on authentication, Helmet headers, validation, and centralized errors.
