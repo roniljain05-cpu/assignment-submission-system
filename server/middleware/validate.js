@@ -1,0 +1,2 @@
+export const body=(required=[]) => (req,res,next)=>{if(!req.body||typeof req.body!=='object')return res.status(400).json({message:'A request body is required'});const missing=required.filter(key=>req.body[key]===undefined||req.body[key]==='');if(missing.length)return res.status(400).json({message:`Missing required fields: ${missing.join(', ')}`});next();};
+export const objectId=(req,res,next)=>{if(!/^[a-f\d]{24}$/i.test(req.params.id))return res.status(400).json({message:'Invalid resource id'});next();};

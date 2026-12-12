@@ -1,0 +1,2 @@
+import {Router} from 'express';import auth from '../middleware/auth.js';import authorize from '../middleware/authorize.js';import {body,objectId} from '../middleware/validate.js';import * as c from '../controllers/assignmentController.js';
+const r=Router();r.get('/',auth,c.list);r.get('/:id',auth,objectId,c.detail);r.post('/',auth,authorize('faculty'),body(['title','description','subject','deadline']),c.create);r.put('/:id',auth,authorize('faculty'),objectId,c.update);r.delete('/:id',auth,authorize('faculty'),objectId,c.remove);export default r;

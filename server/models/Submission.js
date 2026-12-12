@@ -1,0 +1,4 @@
+import mongoose from 'mongoose';
+const schema = new mongoose.Schema({assignmentId:{type:mongoose.Schema.Types.ObjectId,ref:'Assignment',required:true,index:true},studentId:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},fileUrl:{type:String,required:true},originalFileName:{type:String,required:true},description:{type:String,trim:true,maxLength:2000,default:''},status:{type:String,enum:['Pending','Under Review','Evaluated','Rejected'],default:'Pending'},marks:{type:Number,min:0,max:100,default:null},feedback:{type:String,maxLength:3000,default:''},evaluatedBy:{type:mongoose.Schema.Types.ObjectId,ref:'User',default:null},submittedAt:{type:Date,default:Date.now},evaluatedAt:{type:Date,default:null}});
+schema.index({assignmentId:1,studentId:1},{unique:true});
+export default mongoose.model('Submission',schema);

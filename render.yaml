@@ -1,0 +1,41 @@
+# Render Blueprint for the CampusDesk monorepo.
+# Secret values are requested in the Render dashboard; never put them in this file.
+services:
+  - type: web
+    name: campusdesk-api
+    runtime: node
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: FACULTY_INVITE_CODE
+        generateValue: true
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+
+  - type: web
+    name: campusdesk-client
+    runtime: static
+    buildCommand: npm ci --omit=dev && npm run build --workspace client
+    staticPublishPath: client/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false

@@ -1,0 +1,9 @@
+{
+  "name": "assignment-submission-system",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["client", "server"],
+  "engines": {"node": ">=20.19.0 <27.0.0"},
+  "scripts": {"dev": "concurrently \"npm:dev --workspace server\" \"npm:dev --workspace client\"", "build": "npm run build --workspace client", "test": "npm test --workspace server"},
+  "devDependencies": {"concurrently": "^9.1.2"}
+}
