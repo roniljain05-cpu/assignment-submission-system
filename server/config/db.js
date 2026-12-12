@@ -1,10 +1,26 @@
-import mongoose from 'mongoose';
-export default async function connectDB() {
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required');
-  await mongoose.connect(process.env.MONGODB_URI);
-  if (process.env.NODE_ENV === 'production' && mongoose.connection.name !== 'campusdesk') {
-    await mongoose.disconnect();
-    throw new Error('Production MONGODB_URI must target the campusdesk database');
-  }
-  console.log(`MongoDB connected${process.env.NODE_ENV === 'production' ? ' to campusdesk' : ''}`);
+import pg from 'pg';
+
+const { Pool } = pg;
+
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is required');
 }
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000
+});
+
+pool.on('error', (err) => {
+  console.error('Unexpected PostgreSQL pool error:', err.message);
+});
+
+export async function connectDB() {
+  const result = await pool.query('SELECT NOW() AS connected_at');
+  console.log('PostgreSQL connected:', result.rows[0].connected_at);
+}
+
+export default pool;

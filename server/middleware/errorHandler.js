@@ -1,2 +1,43 @@
-export function notFound(req,res){res.status(404).json({message:'Route not found'});}
-export default function errorHandler(err,req,res,next){const clientError=err.code===11000||['ValidationError','CastError','MulterError'].includes(err.name)||(err.status>=400&&err.status<500);if(!clientError)console.error(`${err.name||'Error'}: ${err.message||'Internal server error'}`);if(err.code===11000)return res.status(409).json({message:'A record with these details already exists'});if(['ValidationError','CastError'].includes(err.name))return res.status(400).json({message:err.name==='CastError'?'Invalid resource value':err.message});if(err.name==='MulterError')return res.status(err.code==='LIMIT_FILE_SIZE'?413:400).json({message:err.code==='LIMIT_FILE_SIZE'?'File must be 4 MB or smaller':'Only PDF, DOCX, or ZIP files are accepted'});res.status(err.status||500).json({message:err.status&&err.status<500?err.message:'Internal server error'});}
+export function notFound(req, res) {
+  res.status(404).json({ message: 'Route not found' });
+}
+
+export default function errorHandler(err, req, res, next) {
+  if (err.code === '23505') {
+    return res.status(409).json({
+      message: 'A record with these details already exists'
+    });
+  }
+
+  if (['23514', '22P02'].includes(err.code)) {
+    return res.status(400).json({
+      message: 'Invalid data provided'
+    });
+  }
+
+  if (['ValidationError', 'CastError'].includes(err.name)) {
+    return res.status(400).json({
+      message: err.name === 'CastError'
+        ? 'Invalid resource value'
+        : err.message
+    });
+  }
+
+  if (err.name === 'MulterError') {
+    return res.status(400).json({
+      message: err.message
+    });
+  }
+
+  const status = err.status || 500;
+
+  if (status >= 500) {
+    console.error('Server error:', err.message);
+  }
+
+  res.status(status).json({
+    message: status < 500
+      ? err.message
+      : 'Internal server error'
+  });
+}
